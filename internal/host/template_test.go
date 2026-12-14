@@ -64,7 +64,7 @@ func TestRenderDoesNotRescanSubstitutedText(t *testing.T) {
 }
 
 // A body that begins with "-" must reach the agent as the prompt, whether the
-// CLI takes it as an option's value (gemini/grok/kimi -p <prompt>) or as a
+// CLI takes it as an option's value (gemini/grok -p <prompt>) or as a
 // positional argument after a boolean -p (claude, cursor-agent, agy).
 func TestRenderBodyStartingWithDashIsNotAnOption(t *testing.T) {
 	for _, body := range []string{"- fix X", "--- a/file", "--settings={}", "--resume=abc", "-"} {

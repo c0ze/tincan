@@ -21,7 +21,7 @@ import (
 // SupportsSessions identifies adapters with tested command and output formats.
 func SupportsSessions(label string) bool {
 	switch label {
-	case "claude", "grok", "agy", "kimi", "cursor":
+	case "claude", "grok", "agy", "cursor":
 		return true
 	default:
 		return false
@@ -79,7 +79,7 @@ func WithSession(p Preset, label, mode string) (Preset, error) {
 		return Preset{}, fmt.Errorf("session must be persistent or stateless, got %q", mode)
 	}
 	if mode == "persistent" && provider == "" {
-		return Preset{}, fmt.Errorf("preset %q has no supported persistent session adapter; set \"provider\" to claude, grok, agy, kimi or cursor", label)
+		return Preset{}, fmt.Errorf("preset %q has no supported persistent session adapter; set \"provider\" to claude, grok, agy or cursor", label)
 	}
 	p.Session = mode
 	p.Exec = append([]string(nil), p.Exec...)
@@ -197,8 +197,6 @@ func PrepareSession(room, name, label string, p Preset) (*SessionRun, error) {
 		flag := "--resume"
 		if provider == "agy" {
 			flag = "--conversation"
-		} else if provider == "kimi" {
-			flag = "--session"
 		}
 		argv = appendSessionOptions(argv, flag, s.record.ID)
 	} else if provider == "claude" || provider == "grok" {
@@ -297,12 +295,6 @@ func appendSessionOptions(argv []string, options ...string) []string {
 }
 
 func validSessionID(provider, id string) bool {
-	if provider == "kimi" {
-		if !strings.HasPrefix(id, "session_") {
-			return false
-		}
-		id = strings.TrimPrefix(id, "session_")
-	}
 	// Grok accepts titles as --resume values too. UUID validation is necessary
 	// to guarantee that a saved pointer selects an ID rather than another
 	// listener's similarly named conversation.

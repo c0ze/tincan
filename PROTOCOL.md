@@ -218,7 +218,7 @@ a detached `tincan serve` process that
    (`tincan down`), or SIGTERM/SIGINT/SIGHUP/SIGQUIT ends the loop (a closed
    terminal stops a foreground `serve` cleanly).
 
-Each request runs one provider CLI process. Claude, Grok, Agy, Kimi and Cursor native
+Each request runs one provider CLI process. Claude, Grok, Agy and Cursor native
 executable presets resume a conversation scoped to the room and listener name by
 default. Codex, Gemini and custom executables default to stateless runs and need
 self-contained briefs. One hosted process is one serial worker; run `up` with
@@ -267,7 +267,6 @@ described below):
 |---|---|---|---|
 | `codex`  | `codex exec -s workspace-write --skip-git-repo-check -o {out} -` | body | file |
 | `grok`   | `grok -p {body} --always-approve` | none | stdout |
-| `kimi`   | `kimi -p {body}` | none | stdout |
 | `agy`    | `agy -p {body} --dangerously-skip-permissions --model gemini-3.8-flash-high --print-timeout 150m` | none | stdout |
 | `gemini` | `gemini -p {body}` | none | stdout |
 | `claude` | `claude -p {body} --dangerously-skip-permissions` | none | stdout |
@@ -321,15 +320,14 @@ provider stderr remain in the private host log. Empty, invalid, incomplete or
 oversized structured output produces an explicit error. Claude's exact known SDK
 no-tools diagnostic line is tolerated alongside valid JSON and kept in the log;
 other non-JSON output remains an error. Stateless commands keep
-their legacy text/file replies; trailing whitespace and Kimi's resume-hint footer
-are trimmed.
+their legacy text/file replies; trailing whitespace is trimmed.
 
 ### Conversations and reset
 
 The `session` field in a preset can be `persistent` or `stateless`. An omitted
 field selects persistent mode when the preset's provider is known: its
 `provider` field, or the base name of its executable (`claude`, `grok`, `agy`,
-`kimi`, `cursor-agent`). So `claude-personal` running `claude` keeps its conversation. A custom
+`cursor-agent`). So `claude-personal` running `claude` keeps its conversation. A custom
 wrapper stays stateless unless it sets `provider`; an ad hoc `--exec` opts in
 with `--session persistent`. Persistent adapters manage output/resume flags, so
 remove conflicting `--continue`, `--resume` or session-ID flags from the
@@ -348,7 +346,6 @@ file, which listeners started by an older process do not know about.
 | Claude | `stream-json` with `--verbose` | `--resume <UUID>` |
 | Grok | `streaming-json` | `--resume <UUID>` |
 | Agy | `stream-json` | `--conversation <UUID>` |
-| Kimi | `stream-json` | `--session <session_UUID>` |
 | Cursor | `stream-json` | `--resume <UUID>` |
 
 Saved pointers in `.tincan/sessions/<name>.json` survive host and MCP restarts.
@@ -427,7 +424,7 @@ persistent session's structured event larger than 1 MiB is skipped (it stays in
 the log). When its first 4 KiB identify an event that never carries the answer
 (a tool result or progress event), the run goes on normally. Otherwise the run
 succeeds only if a later event replaces the whole answer (a final result, a
-Kimi assistant message), so a skipped event never yields a partial answer.
+Grok tool call reset), so a skipped event never yields a partial answer.
 
 ### Error handling and interrupted work
 
@@ -638,7 +635,7 @@ the room; a cloud client needs access to that environment to use a local server.
 
 Interactive listeners use the `listen` skill and the same `recv` loop. These
 examples show how clients discover and invoke it. Hosted listeners instead use
-the seven [provider presets](#presets-and-configtincanagentsjson); they do not
+the six [provider presets](#presets-and-configtincanagentsjson); they do not
 require an interactive session or an installed listener skill.
 
 | Agent | Skill Discovery | How to Invoke | Recommended Auto-Approve Setup |

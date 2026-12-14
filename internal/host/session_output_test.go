@@ -115,10 +115,6 @@ func TestSessionSkippedEventNeverYieldsPartialAnswer(t *testing.T) {
 		provider, fixture string
 		ok                bool
 	}{
-		{"kimi", "{\"role\":\"assistant\",\"content\":\"COMMENTARY\"}\n{\"role\":\"assistant\",\"content\":\"" + big + "\"}\n" +
-			"{\"role\":\"meta\",\"type\":\"session.resume_hint\",\"session_id\":\"%ID%\"}\n", false},
-		{"kimi", "{\"role\":\"assistant\",\"content\":\"" + big + "\"}\n{\"role\":\"assistant\",\"content\":\"ANSWER\"}\n" +
-			"{\"role\":\"meta\",\"type\":\"session.resume_hint\",\"session_id\":\"%ID%\"}\n", true},
 		{"grok", "{\"type\":\"text\",\"data\":\"ANS\"}\n{\"type\":\"text\",\"data\":\"" + big + "\"}\n" +
 			"{\"type\":\"end\",\"stopReason\":\"end_turn\",\"sessionId\":\"%ID%\"}\n", false},
 		{"grok", "{\"type\":\"text\",\"data\":\"" + big + "\"}\n{\"type\":\"tool_call\"}\n{\"type\":\"text\",\"data\":\"ANSWER\"}\n" +
@@ -137,15 +133,6 @@ func TestSessionSkippedEventNeverYieldsPartialAnswer(t *testing.T) {
 		{"grok", "{\"type\":\"text\",\"data\":\"ANSWER\"}\n" + big + "\n{\"type\":\"end\",\"stopReason\":\"end_turn\",\"sessionId\":\"%ID%\"}\n", false},
 		{"grok", "{\"type\":\"text\",\"data\":\"ANSWER\"}\n{\"data\":\"" + big + "\",\"type\":\"tool_call_update\"}\n" +
 			"{\"type\":\"end\",\"stopReason\":\"end_turn\",\"sessionId\":\"%ID%\"}\n", false},
-		{"kimi", "{\"role\":\"assistant\",\"content\":\"ANSWER\"}\n{\"role\":\"tool\",\"type\":\"tool_result\",\"content\":\"" + big + "\"}\n" +
-			"{\"role\":\"meta\",\"type\":\"session.resume_hint\",\"session_id\":\"%ID%\"}\n", true},
-		// Kimi decides on role and type: one of them unseen in the head is unknown.
-		{"kimi", "{\"role\":\"assistant\",\"content\":\"COMMENTARY\"}\n{\"role\":\"tool\",\"content\":\"" + big + "\"}\n" +
-			"{\"role\":\"meta\",\"type\":\"session.resume_hint\",\"session_id\":\"%ID%\"}\n", false},
-		{"kimi", "{\"role\":\"assistant\",\"content\":\"COMMENTARY\"}\n{\"role\":\"meta\",\"content\":\"" + big + "\",\"type\":\"error\"}\n" +
-			"{\"role\":\"meta\",\"type\":\"session.resume_hint\",\"session_id\":\"%ID%\"}\n", false},
-		{"kimi", "{\"role\":\"assistant\",\"content\":\"COMMENTARY\"}\n{\"type\":\"system.version\",\"content\":\"" + big + "\",\"role\":\"assistant\"}\n" +
-			"{\"role\":\"meta\",\"type\":\"session.resume_hint\",\"session_id\":\"%ID%\"}\n", false},
 		// A definite syntax error in the head is not a harmless event.
 		{"claude", "{\"type\":\"system\",\"session_id\":\"%ID%\"}\n{\"type\":\"result\",\"subtype\":\"success\",\"session_id\":\"%ID%\",\"is_error\":false,\"result\":\"ANSWER\"}\n" +
 			"{\"type\":\"user\",BROKEN" + big + "\n", false},
@@ -223,7 +210,7 @@ func TestSessionClaudeDiagnosticDoesNotHideFailures(t *testing.T) {
 			t.Fatalf("invalid output after a successful result was accepted: %q", trailing)
 		}
 	}
-	for _, provider := range []string{"claude", "grok", "agy", "kimi", "cursor"} {
+	for _, provider := range []string{"claude", "grok", "agy", "cursor"} {
 		s, err := PrepareSession(t.TempDir(), "worker", provider, Builtin()[provider])
 		if err != nil {
 			t.Fatal(err)

@@ -232,7 +232,7 @@ func TestListStatesSkipsTempAndCorruptFiles(t *testing.T) {
 	if err := WriteState(room, "a", State{PID: 1, Preset: "codex"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := WriteState(room, "b", State{PID: 2, Preset: "kimi"}); err != nil {
+	if err := WriteState(room, "b", State{PID: 2, Preset: "gemini"}); err != nil {
 		t.Fatal(err)
 	}
 	for name, content := range map[string]string{".a.tmp": "{}", "bad.json": "{torn", "notes.txt": "x"} {
@@ -244,7 +244,7 @@ func TestListStatesSkipsTempAndCorruptFiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(got) != 2 || got["a"].Preset != "codex" || got["b"].Preset != "kimi" {
+	if len(got) != 2 || got["a"].Preset != "codex" || got["b"].Preset != "gemini" {
 		t.Fatalf("ListStates = %+v", got)
 	}
 	empty, err := ListStates(t.TempDir())

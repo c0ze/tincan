@@ -74,20 +74,12 @@ func sessionFixture(provider, id string) string {
 			"{\"type\":\"thinking\",\"subtype\":\"delta\",\"text\":\"PRIVATE_THOUGHT\",\"session_id\":%q}\n"+
 			"{\"type\":\"assistant\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"ANSWER\"}]},\"session_id\":%q}\n"+
 			"{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"result\":\"ANSWER\",\"session_id\":%q}\n", id, id, id, id, id)
-	case "kimi":
-		return fmt.Sprintf("{\"role\":\"meta\",\"type\":\"system.version\",\"version\":\"PRIVATE_PLUGIN_INVENTORY\"}\n"+
-			"{\"role\":\"assistant\",\"content\":\"ANSWER\"}\n"+
-			"{\"role\":\"meta\",\"type\":\"session.resume_hint\",\"session_id\":%q,\"content\":\"To resume this session: PRIVATE_HINT\"}\n", id)
 	}
 	panic(provider)
 }
 
 func fixtureSessionID(provider string) string {
-	id := "11111111-1111-4111-8111-111111111111"
-	if provider == "kimi" {
-		id = "session_" + id
-	}
-	return id
+	return "11111111-1111-4111-8111-111111111111"
 }
 
 func feedSession(t *testing.T, s *SessionRun, fixture string) string {
@@ -107,7 +99,7 @@ func feedSession(t *testing.T, s *SessionRun, fixture string) string {
 }
 
 func TestSessionProviderFormatsResumeAndIsolation(t *testing.T) {
-	for _, label := range []string{"claude", "grok", "agy", "kimi", "cursor"} {
+	for _, label := range []string{"claude", "grok", "agy", "cursor"} {
 		t.Run(label, func(t *testing.T) {
 			room := t.TempDir()
 			p := Builtin()[label]
@@ -332,7 +324,6 @@ func TestSessionStructuredProviderFailures(t *testing.T) {
 		"claude": `{"type":"result","subtype":"error_during_execution","is_error":true,"result":"denied"}`,
 		"grok":   `{"type":"end","stopReason":"max_tokens"}`,
 		"agy":    `{"event":"result","result":{"status":"ERROR","response":"denied"}}`,
-		"kimi":   `{"type":"error","error":"denied"}`,
 	}
 	for provider, event := range failures {
 		t.Run(provider, func(t *testing.T) {
@@ -373,7 +364,7 @@ func TestSessionNonzeroErrorFinalLineWithoutNewline(t *testing.T) {
 }
 
 func TestSessionIDsCannotSelectTitlesOrMostRecent(t *testing.T) {
-	for _, provider := range []string{"claude", "grok", "agy", "kimi", "cursor"} {
+	for _, provider := range []string{"claude", "grok", "agy", "cursor"} {
 		if !validSessionID(provider, fixtureSessionID(provider)) {
 			t.Fatalf("rejected valid %s ID", provider)
 		}
@@ -412,7 +403,7 @@ func TestSessionProviderFromExecutableNotLabel(t *testing.T) {
 	}{
 		{"native", "claude", Preset{Exec: []string{"claude", "-p", "{body}"}}, "claude", true},
 		{"alias", "claude-personal", Preset{Exec: []string{"claude", "-p", "{body}"}}, "claude", true},
-		{"windows exe", "kimi-work", Preset{Exec: []string{"kimi.exe", "-p", "{body}"}}, "kimi", true},
+		{"windows exe", "agy-work", Preset{Exec: []string{"agy.exe", "-p", "{body}"}}, "agy", true},
 		{"absolute path", "grok-2", Preset{Exec: []string{"/opt/bin/grok", "-p", "{body}"}}, "grok", true},
 		{"explicit wrapper", "mine", Preset{Exec: []string{"my-wrapper"}, Provider: "agy"}, "agy", true},
 		{"wrapper under supported label", "claude", Preset{Exec: []string{"custom-wrapper"}}, "claude", false},

@@ -14,7 +14,7 @@ import (
 func TestBuiltinPresetsMatchSpec(t *testing.T) {
 	b := Builtin()
 	got := Names(b)
-	want := []string{"agy", "claude", "codex", "cursor", "gemini", "grok", "kimi"}
+	want := []string{"agy", "claude", "codex", "cursor", "gemini", "grok"}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("Names = %v, want %v", got, want)
 	}
@@ -34,7 +34,7 @@ func TestBuiltinPresetsMatchSpec(t *testing.T) {
 		cursor.Stdin != "none" || cursor.Reply != "stdout" || cursor.ExecTimeoutSec != DefaultExecTimeoutSec {
 		t.Fatalf("cursor preset = %+v", cursor)
 	}
-	for _, n := range []string{"agy", "claude", "gemini", "grok", "kimi"} {
+	for _, n := range []string{"agy", "claude", "gemini", "grok"} {
 		p := b[n]
 		if p.Stdin != "none" || p.Reply != "stdout" || p.ExecTimeoutSec != DefaultExecTimeoutSec {
 			t.Fatalf("%s preset = %+v, want stdin none / reply stdout / default timeout", n, p)
@@ -101,16 +101,16 @@ func TestLoadConfigErrors(t *testing.T) {
 }
 
 func TestEffectiveConfigReplacesBuiltinWholesale(t *testing.T) {
-	path := writeConfig(t, `{"kimi": {"exec": ["kimi", "--print", "{body}"]}, "fake": {"exec": ["fake", "{body}"], "stdin": "body"}}`)
+	path := writeConfig(t, `{"gemini": {"exec": ["gemini", "--print", "{body}"]}, "fake": {"exec": ["fake", "{body}"], "stdin": "body"}}`)
 	got, err := Effective(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(got) != 8 {
-		t.Fatalf("want 7 built-ins + fake = 8 presets, got %d: %v", len(got), Names(got))
+	if len(got) != 7 {
+		t.Fatalf("want 6 built-ins + fake = 7 presets, got %d: %v", len(got), Names(got))
 	}
-	if !reflect.DeepEqual(got["kimi"].Exec, []string{"kimi", "--print", "{body}"}) {
-		t.Fatalf("kimi not overridden: %+v", got["kimi"])
+	if !reflect.DeepEqual(got["gemini"].Exec, []string{"gemini", "--print", "{body}"}) {
+		t.Fatalf("gemini not overridden: %+v", got["gemini"])
 	}
 	if got["fake"].Stdin != "body" || got["codex"].Reply != "file" {
 		t.Fatalf("merge wrong: fake=%+v codex=%+v", got["fake"], got["codex"])
@@ -129,15 +129,15 @@ func TestResolve(t *testing.T) {
 		wantErr          bool
 	}{
 		{desc: "name is a preset", name: "codex", ov: none, wantLabel: "codex", wantExec0: "codex", wantTimeout: 3600},
-		{desc: "--preset wins over name", name: "x", flag: "kimi", ov: none, wantLabel: "kimi", wantExec0: "kimi", wantTimeout: 3600},
+		{desc: "--preset wins over name", name: "x", flag: "gemini", ov: none, wantLabel: "gemini", wantExec0: "gemini", wantTimeout: 3600},
 		{desc: "unknown --preset without exec", name: "x", flag: "nope", ov: none, wantErr: true},
 		{desc: "unknown --preset with exec", name: "x", flag: "nope", ov: Overrides{Exec: []string{"z", "{body}"}, ExecTimeoutSec: -1}, wantLabel: "nope", wantExec0: "z", wantTimeout: 3600},
 		{desc: "unknown name without exec", name: "x", ov: none, wantErr: true},
 		{desc: "unknown name with exec is custom", name: "x", ov: Overrides{Exec: []string{"my", "{body}"}, ExecTimeoutSec: -1}, wantLabel: "custom", wantExec0: "my", wantTimeout: 3600},
 		{desc: "overrides apply", name: "codex", ov: Overrides{Exec: []string{"cx", "{body}"}, Stdin: "none", Reply: "stdout", ExecTimeoutSec: 5}, wantLabel: "codex", wantExec0: "cx", wantTimeout: 5},
 		{desc: "timeout 0 means none", name: "codex", ov: Overrides{ExecTimeoutSec: 0}, wantLabel: "codex", wantExec0: "codex", wantTimeout: 0},
-		{desc: "reply file needs {out}", name: "kimi", ov: Overrides{Reply: "file", ExecTimeoutSec: -1}, wantErr: true},
-		{desc: "bad stdin override", name: "kimi", ov: Overrides{Stdin: "pipe", ExecTimeoutSec: -1}, wantErr: true},
+		{desc: "reply file needs {out}", name: "gemini", ov: Overrides{Reply: "file", ExecTimeoutSec: -1}, wantErr: true},
+		{desc: "bad stdin override", name: "gemini", ov: Overrides{Stdin: "pipe", ExecTimeoutSec: -1}, wantErr: true},
 	}
 	for _, c := range cases {
 		label, p, err := Resolve(presets, c.name, c.flag, c.ov)
@@ -165,9 +165,6 @@ func TestPostProcess(t *testing.T) {
 	cases := []struct{ label, in, want string }{
 		{"codex", "answer\n\n  \n", "answer"},
 		{"grok", "  keep leading\n", "  keep leading"},
-		{"kimi", "the answer\n\nTo resume this session: kimi --resume abc\n", "the answer"},
-		{"kimi", "no resume line\n", "no resume line"},
-		{"kimi", "To resume this session: kimi --resume abc", ""},
 		{"gemini", "text\nTo resume this session: x\n", "text\nTo resume this session: x"},
 	}
 	for _, c := range cases {

@@ -24,7 +24,7 @@ func TestStorePutListDeleteVersions(t *testing.T) {
 	if err != nil || c.Version != 2 {
 		t.Fatalf("second put must ignore the client's version: %+v %v", c, err)
 	}
-	s.Put(ctx, Committee{Name: "alpha", Members: []string{"kimi@cachyos"}})
+	s.Put(ctx, Committee{Name: "alpha", Members: []string{"gemini@cachyos"}})
 	list, _ := s.List()
 	if len(list) != 2 || list[0].Name != "alpha" || list[1].Name != "reviewers" {
 		t.Fatalf("list not sorted: %+v", list)

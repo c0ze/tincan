@@ -82,7 +82,7 @@ type sessionParser struct {
 	// discarding drops the rest of an event over the in-memory limit up to its
 	// newline; skipped records that one was dropped. stale marks the answer
 	// as possibly incomplete since the last skip, until an event replaces it
-	// whole (a final result, a Kimi assistant message, a Grok tool call reset).
+	// whole (a final result, a Grok tool call reset).
 	discarding, skipped, stale bool
 }
 
@@ -155,7 +155,7 @@ func (p *sessionParser) mayCarryAnswer(head []byte) bool {
 		}
 		return true
 	}
-	kind, event, role := f["type"], f["event"], f["role"]
+	kind, event := f["type"], f["event"]
 	switch p.provider {
 	case "claude", "cursor":
 		// Assistant messages are progress only; the answer is the result.
@@ -168,8 +168,6 @@ func (p *sessionParser) mayCarryAnswer(head []byte) bool {
 		return !seen("type")
 	case "agy":
 		return !seen("event") || event == "error" || event == "result"
-	case "kimi":
-		return !seen("role", "type") || kind == "error" || role == "assistant" || kind == "session.resume_hint"
 	}
 	return true
 }
@@ -367,26 +365,6 @@ func (p *sessionParser) event(line []byte) (string, error) {
 			}
 			p.final = true
 			return "", p.setBody(fieldString(result, "response"), false)
-		}
-	case "kimi":
-		if kind == "session.resume_hint" {
-			if err := p.identify(fieldString(m, "session_id")); err != nil {
-				return "", err
-			}
-			p.final = true
-		}
-		switch fieldString(m, "role") {
-		case "tool":
-			// Commentary before tool execution is not the final answer.
-			p.body, p.stale = p.body[:0], false
-		case "assistant":
-			if len(m["tool_calls"]) > 0 {
-				p.body, p.stale = p.body[:0], false
-			}
-			text := textContent(m["content"])
-			if text != "" {
-				return text, p.setBody(text, false)
-			}
 		}
 	}
 	return "", nil
