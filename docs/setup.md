@@ -22,7 +22,6 @@ authenticate its corresponding command-line provider.
 | `codex` | `codex` | Stateless |
 | `grok` | `grok` | Persistent |
 | `agy` | `agy` | Persistent |
-| `gemini` | `gemini` | Stateless |
 | `cursor` | `cursor-agent` | Persistent |
 
 `tincan_presets` reports executable availability and adapter support. Finding an
@@ -78,7 +77,7 @@ account can use are in `~/.local/share/muse/model-catalog/*.json`.
 
 Example: Cursor (`cursor-agent`) pinned to one model. The built-in `cursor`
 preset uses the account's default model (`auto`); `cursor-agent models` lists
-the IDs your account can use. Some models (Gemini 4 Argon among them) bill
+the IDs your account can use. Some models (`gemini-4-argon-high` among them) bill
 Cursor credits rather than the plan's weekly usage, and without credits a run
 fails with `ActionRequiredError: This model uses credits`. An entry whose
 executable is `cursor-agent` keeps a persistent conversation by default.
@@ -139,7 +138,7 @@ Each computer has its own rooms and hosts. Installing on a second computer does
 not bridge messages between machines. On Windows, start a foreground
 `tincan serve <name> --room <path>` before sending through MCP; automatic detached
 launch is supported on Linux and macOS. A Windows agent installed as a batch file
-(`claude.cmd` or `gemini.cmd` from npm) cannot take the prompt as an argument
+(`claude.cmd` from npm) cannot take the prompt as an argument
 safely: a run whose arguments contain `" % & | ^ < > ! ( )` or a line break
 is refused with `ERROR exec`. Give such an agent a preset that reads the body
 on stdin (`"stdin": "body"`, no `{body}` in `exec`), or point `exec` at a
@@ -163,7 +162,7 @@ For a first worker check, ask:
 > report whether it remembered. Keep the listener running.
 
 Replace `claude` with `grok`, `agy` or `cursor` to check those persistent adapters.
-For `codex` or `gemini`, test a self-contained task; their default mode does not
+For `codex`, test a self-contained task; its default mode does not
 promise memory of a previous request. A connection may close while work is
 running: reconnect to the same room and collect the saved request ID.
 

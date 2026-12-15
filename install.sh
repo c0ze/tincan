@@ -16,7 +16,6 @@ set -euo pipefail
 # Env overrides:
 #   AGENTS_SKILLS_DIR   default: ~/.agents/skills
 #   CLAUDE_SKILLS_DIR   default: ~/.claude/skills
-#   GEMINI_COMMANDS_DIR default: ~/.gemini/commands (if ~/.gemini exists)
 #   TINCAN_BIN_DIR      release binary destination, default: ~/.local/bin
 #   TINCAN_VERSION      release tag to install, default: latest
 
@@ -67,7 +66,6 @@ usage() {
 # Env overrides:
 #   AGENTS_SKILLS_DIR   default: ~/.agents/skills
 #   CLAUDE_SKILLS_DIR   default: ~/.claude/skills
-#   GEMINI_COMMANDS_DIR default: ~/.gemini/commands (if ~/.gemini exists)
 #   TINCAN_BIN_DIR      release binary destination, default: ~/.local/bin
 #   TINCAN_VERSION      release tag to install, default: latest
 EOF
@@ -334,7 +332,7 @@ remote_skills() {
   tag="$(latest_tag)"
   tmp="$(mktemp -d "${TMPDIR:-/tmp}/tincan-skills.XXXXXX")"
   CLEANUP_PATHS+=("$tmp")
-  for f in tell/SKILL.md listen/SKILL.md gemini/listen.toml; do
+  for f in tell/SKILL.md listen/SKILL.md; do
     mkdir -p "$tmp/skills/$(dirname "$f")"
     fetch "$RAW_BASE/$tag/skills/$f" "$tmp/skills/$f"
   done
@@ -358,14 +356,6 @@ install_skills() {
   done
   echo ">> Restart your agent session to discover tell/listen skills."
   echo ">> Codex: use 'listen as codex' or 'tell codex <task>'; Claude: /listen or /tell."
-
-  # Gemini CLI (and Antigravity if it reads gemini-style commands).
-  if [ -n "${GEMINI_COMMANDS_DIR:-}" ] || [ -d "$HOME/.gemini" ]; then
-    install_file "$REPO_DIR/skills/gemini/listen.toml" "${GEMINI_COMMANDS_DIR:-$HOME/.gemini/commands}/listen.toml"
-    echo ">> Gemini CLI: use /listen."
-  else
-    echo "-- Gemini CLI not detected (~/.gemini missing); skipped its /listen command."
-  fi
 }
 
 # Register one user-level server with no --room: Claude Code and Codex start

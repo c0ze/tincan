@@ -316,7 +316,7 @@ func TestPinnedRunUsesTheExactPath(t *testing.T) {
 
 func TestBatchArgsError(t *testing.T) {
 	safe := []string{"-p", "review PR 56, then summarise: it's fine", "--model", "x.y", `C:\Users\me\tmp\reply.md`}
-	for _, path := range []string{`C:\npm\claude.cmd`, `C:\npm\GEMINI.CMD`, `C:\tools\agent.Bat`} {
+	for _, path := range []string{`C:\npm\claude.cmd`, `C:\npm\CODEX.CMD`, `C:\tools\agent.Bat`} {
 		if err := batchArgsError(path, safe); err != nil {
 			t.Errorf("%s refused safe arguments: %v", path, err)
 		}

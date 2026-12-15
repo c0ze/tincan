@@ -3,14 +3,14 @@
 ![tincan — two agents, one string](assets/banner.png)
 
 Local, cross-platform, agent-agnostic message passing between AI coding agents
-(Claude Code, Codex, Gemini/Antigravity, Cursor) — scoped to a repo, over a
+(Claude Code, Codex, Antigravity, Cursor) — scoped to a repo, over a
 filesystem spool. No shared server or background coordinator; messages, hosted
 logs and request state stay in the room. Near-zero tokens while idle.
 
 - **`/tell <agent> <task>`** — hand work to another running agent and act on its reply.
 - **`listen` / `/listen`** — park on the repo's inbox and answer requests, at ~no token cost while idle.
 - **`tincan up <agent>`** — or skip the terminal: tincan hosts a headless agent CLI
-  (codex, gemini, claude, …) as a listener itself, detached, and `down` stops it.
+  (codex, agy, claude, …) as a listener itself, detached, and `down` stops it.
 - **`tincan mcp`** — expose structured orchestration tools
   to an MCP client over stdio, with durable request handles and bounded waits.
   Launch and talk to workers from tools without opening a terminal for each one.
@@ -88,9 +88,6 @@ Per-agent shims installed by the same script:
   available outside this checkout. Invoke with `listen as codex` or a request to
   `tell <agent> <task>`.
 - **Claude Code**: uses `~/.claude/skills/`; invoke `/tell` or `/listen`.
-- **Gemini CLI**: when `~/.gemini` exists, installs
-  `~/.gemini/commands/listen.toml` for `/listen`. Set `GEMINI_COMMANDS_DIR` to
-  explicitly select a destination, even before Gemini has created its directory.
 - **Antigravity**: reads workspace skills from `.agents/skills/`; this repo ships
   a `.agents/skills → skills` symlink, so `/listen` works out of the box here. For
   other repos, make the installed skills available through that workspace path
@@ -150,7 +147,7 @@ or control desktop application windows. See [client and provider setup](docs/set
 
 Claude, Grok, Agy and Cursor use persistent conversations by default with their
 native executable presets. Their saved conversation survives calls, reconnects
-and host restarts. Codex, Gemini and custom executables default to stateless
+and host restarts. Codex and custom executables default to stateless
 runs. Select `session_mode: "stateless"` on launch for independent requests;
 `tincan_reset` stops a listener and clears its conversation pointer. See
 [the MCP protocol](PROTOCOL.md#mcp-stdio) for tool arguments and lifecycle details.
@@ -180,7 +177,7 @@ tincan status --room "$(git rev-parse --show-toplevel)"        # MODE hosted:cod
 tincan down codex --room "$(git rev-parse --show-toplevel)"    # when you are done
 ```
 
-Built-in presets: `codex`, `grok`, `agy`, `gemini`, `claude`, `cursor` (`tincan
+Built-in presets: `codex`, `grok`, `agy`, `claude`, `cursor` (`tincan
 presets` lists them; `~/.config/tincan/agents.json` adds or overrides). Every
 completed run gets a reply, including agent failures (`ERROR exit=…`) and timeouts.
 Interrupted work is recorded for inspection and is never automatically replayed;

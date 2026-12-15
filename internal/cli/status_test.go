@@ -119,16 +119,16 @@ func TestStatusHostedParked(t *testing.T) {
 
 func TestStatusHostedBusyWithoutPresence(t *testing.T) {
 	room := t.TempDir()
-	writeStateFile(t, room, "gemini", os.Getpid(), "gemini", "busy", "m1")
+	writeStateFile(t, room, "agy", os.Getpid(), "agy", "busy", "m1")
 	_, table, _ := run("status", "--room", room)
-	if !strings.Contains(table, "hosted:gemini") || !strings.Contains(table, "busy") {
+	if !strings.Contains(table, "hosted:agy") || !strings.Contains(table, "busy") {
 		t.Fatalf("table = %q", table)
 	}
 	if !strings.Contains(table, " "+strconv.Itoa(os.Getpid())+" ") {
 		t.Fatalf("busy row should show the host pid %d: %q", os.Getpid(), table)
 	}
-	r := statusJSON(t, room)["gemini"]
-	if r.Mode != "hosted:gemini" || !r.Busy || r.CurrentID != "m1" || r.PID != os.Getpid() || r.Alive {
+	r := statusJSON(t, room)["agy"]
+	if r.Mode != "hosted:agy" || !r.Busy || r.CurrentID != "m1" || r.PID != os.Getpid() || r.Alive {
 		t.Fatalf("row = %+v", r)
 	}
 }

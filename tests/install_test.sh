@@ -16,7 +16,6 @@ new_case() {
 install_skills() {
   AGENTS_SKILLS_DIR="$case_dir/agents" \
   CLAUDE_SKILLS_DIR="$case_dir/claude" \
-  GEMINI_COMMANDS_DIR="$case_dir/gemini" \
     bash "$case_dir/repo/install.sh" --skills-only >"$case_dir/output"
 }
 check_file() {
@@ -34,7 +33,6 @@ for root in agents claude; do
     check_file "$case_dir/repo/skills/$skill/SKILL.md" "$case_dir/$root/$skill/SKILL.md"
   done
 done
-check_file "$case_dir/repo/skills/gemini/listen.toml" "$case_dir/gemini/listen.toml"
 install_skills
 no_backups "$case_dir/agents/tell/SKILL.md"
 no_backups "$case_dir/claude/listen/SKILL.md"
@@ -181,7 +179,6 @@ install_release() {
   TINCAN_BIN_DIR="$case_dir/bin" \
   AGENTS_SKILLS_DIR="$case_dir/agents" \
   CLAUDE_SKILLS_DIR="$case_dir/claude" \
-  GEMINI_COMMANDS_DIR="$case_dir/gemini" \
     bash "$case_dir/repo/install.sh" --from-release "$@" >"$case_dir/output" 2>&1
 }
 
@@ -201,7 +198,6 @@ fake_release
 rm -rf "$case_dir/repo/skills"
 install_release --skills-only || fail "remote skill install failed: $(cat "$case_dir/output")"
 check_file "$repo_dir/skills/tell/SKILL.md" "$case_dir/claude/tell/SKILL.md"
-check_file "$repo_dir/skills/gemini/listen.toml" "$case_dir/gemini/listen.toml"
 
 # Fake client CLIs record their arguments; a separate fake tincan earlier on
 # PATH must trigger the shadow warning.
@@ -276,7 +272,6 @@ mkdir -p "$case_dir/elsewhere"
   TINCAN_VERSION=v9.9.9 \
   AGENTS_SKILLS_DIR="$case_dir/agents" \
   CLAUDE_SKILLS_DIR="$case_dir/claude" \
-  GEMINI_COMMANDS_DIR="$case_dir/gemini" \
     bash -s -- --skills-only <"$case_dir/repo/install.sh" >"$case_dir/output" 2>&1 ) ||
   fail "piped install failed: $(cat "$case_dir/output")"
 check_file "$repo_dir/skills/listen/SKILL.md" "$case_dir/agents/listen/SKILL.md"
@@ -294,7 +289,6 @@ install_piped() { # install_piped <cwd> <args...>
     TINCAN_VERSION=v9.9.9 \
     AGENTS_SKILLS_DIR="$case_dir/agents" \
     CLAUDE_SKILLS_DIR="$case_dir/claude" \
-    GEMINI_COMMANDS_DIR="$case_dir/gemini" \
       bash -s -- "$@" <"$case_dir/repo/install.sh" >"$case_dir/output" 2>&1 )
 }
 

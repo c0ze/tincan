@@ -251,8 +251,7 @@ func tail(b []byte, n int) []byte {
 const batchUnsafe = "\"%&|^<>!()\r\n"
 
 // batchArgsError refuses to run a Windows batch file (.cmd, .bat; npm installs
-// CLIs such as claude and gemini as .cmd shims) with an argument cmd.exe could
-// interpret. Go quotes arguments for the C runtime, not for cmd.exe, so a body
+// claude as a .cmd shim) with an argument cmd.exe could interpret. Go quotes arguments for the C runtime, not for cmd.exe, so a body
 // like `x" & calc & rem "` would run commands outside the agent and benign
 // bodies with % or quotes would be mangled. tincan does not attempt cmd.exe
 // escaping; the body has to arrive on stdin instead.

@@ -9,7 +9,7 @@ that the `/tell` and `/listen` skills point to.
 
 ## Model
 
-- Each participant has a **name** (`orch`, `codex`, `gemini`, …) and an inbox under
+- Each participant has a **name** (`orch`, `codex`, `agy`, …) and an inbox under
   `<room>/.tincan/inbox/<name>/`. Names and message IDs are portable path
   components, at most 128 bytes. Empty names, `.`/`..`, path separators, control
   characters, Windows-reserved characters/device names, and trailing dots/spaces
@@ -220,7 +220,7 @@ a detached `tincan serve` process that
 
 Each request runs one provider CLI process. Claude, Grok, Agy and Cursor native
 executable presets resume a conversation scoped to the room and listener name by
-default. Codex, Gemini and custom executables default to stateless runs and need
+default. Codex and custom executables default to stateless runs and need
 self-contained briefs. One hosted process is one serial worker; run `up` with
 different names for fan-out. Select a policy with `--session persistent|stateless`.
 
@@ -268,7 +268,6 @@ described below):
 | `codex`  | `codex exec -s workspace-write --skip-git-repo-check -o {out} -` | body | file |
 | `grok`   | `grok -p {body} --always-approve` | none | stdout |
 | `agy`    | `agy -p {body} --dangerously-skip-permissions --model gemini-3.8-flash-high --print-timeout 150m` | none | stdout |
-| `gemini` | `gemini -p {body}` | none | stdout |
 | `claude` | `claude -p {body} --dangerously-skip-permissions` | none | stdout |
 | `cursor` | `cursor-agent -p {body} --force --trust` | none | stdout |
 
@@ -620,7 +619,7 @@ log). On Windows, `up` and MCP automatic launch are unsupported; run
 `tincan serve <name> --room <path>` in a terminal first, then use MCP to send
 and collect work through that existing host. Agent processes run in a Windows
 Job Object so interruption terminates their descendants too. An agent resolved
-to a batch file (`.cmd`/`.bat`, as npm installs `claude` and `gemini`) is run
+to a batch file (`.cmd`/`.bat`, as npm installs `claude`) is run
 by cmd.exe, which does not follow Go's argument quoting: a run whose arguments
 contain `" % & | ^ < > ! ( )`, CR or LF is refused with `ERROR exec`. Pass the
 body on stdin (`stdin = body`) or use a non-batch executable. Process liveness
@@ -635,7 +634,7 @@ the room; a cloud client needs access to that environment to use a local server.
 
 Interactive listeners use the `listen` skill and the same `recv` loop. These
 examples show how clients discover and invoke it. Hosted listeners instead use
-the six [provider presets](#presets-and-configtincanagentsjson); they do not
+the five [provider presets](#presets-and-configtincanagentsjson); they do not
 require an interactive session or an installed listener skill.
 
 | Agent | Skill Discovery | How to Invoke | Recommended Auto-Approve Setup |
@@ -707,7 +706,7 @@ the flow. Prefer the narrowest grant your agent supports:
 - **Codex:** `codex --full-auto` (sandboxed to workspace writes, auto-approves) is
   usually enough; `--ask-for-approval never --sandbox workspace-write` is the
   granular form. Avoid `--yolo` unless the sandbox blocks you.
-- **Antigravity / Gemini CLI:** Start the session with `agy --dangerously-skip-permissions` to skip command and file permissions check, or use the CLI/prompt's "always allow this command" option on `tincan recv` and `tincan reply`.
+- **Antigravity:** Start the session with `agy --dangerously-skip-permissions` to skip command and file permissions check, or use the CLI/prompt's "always allow this command" option on `tincan recv` and `tincan reply`.
 
 Caveat: an auto-approving listener executes whatever lands in its inbox — anything
 that can write to `<room>/.tincan/inbox/` drives that agent. Fine on a single-user

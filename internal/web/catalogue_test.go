@@ -55,7 +55,7 @@ func TestBypassFlag(t *testing.T) {
 		"grok -p {body} --always-approve":         "--always-approve",
 		"codex exec --sandbox danger-full-access": "--sandbox danger-full-access",
 		"codex exec --sandbox=danger-full-access": "--sandbox=danger-full-access",
-		"gemini --yolo":                           "--yolo",
+		"codex --yolo":                            "--yolo",
 		"codex exec -s read-only":                 "",
 	} {
 		if got := bypassFlag(strings.Fields(argv)); got != want {

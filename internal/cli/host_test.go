@@ -172,7 +172,7 @@ func fakeAgentConfig(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cfg := fmt.Sprintf(`{"fake": {"exec": [%q, "fake-agent", "echo", "{body}"]}, "gemini": {"exec": ["gemini", "--print", "{body}"]}}`, exe)
+	cfg := fmt.Sprintf(`{"fake": {"exec": [%q, "fake-agent", "echo", "{body}"]}, "grok": {"exec": ["grok", "--print", "{body}"]}}`, exe)
 	writeAgentsConfig(t, home, cfg)
 }
 
@@ -229,13 +229,13 @@ func TestPresetsTableListsBuiltinsAndConfig(t *testing.T) {
 	if code != ExitOK {
 		t.Fatalf("presets exit %d: %s", code, stderr)
 	}
-	for _, want := range []string{"NAME", "codex", "fake", "gemini --print {body}", "codex exec -s workspace-write"} {
+	for _, want := range []string{"NAME", "codex", "fake", "grok --print {body}", "codex exec -s workspace-write"} {
 		if !strings.Contains(stdout, want) {
 			t.Errorf("presets output missing %q:\n%s", want, stdout)
 		}
 	}
-	if strings.Contains(stdout, "gemini -p") {
-		t.Errorf("config override did not replace built-in gemini:\n%s", stdout)
+	if strings.Contains(stdout, "grok -p") {
+		t.Errorf("config override did not replace built-in grok:\n%s", stdout)
 	}
 }
 
@@ -249,7 +249,7 @@ func TestPresetsJSONParses(t *testing.T) {
 	if err := json.Unmarshal([]byte(stdout), &got); err != nil {
 		t.Fatalf("not JSON: %v\n%s", err, stdout)
 	}
-	if len(got) != 7 || got["fake"].Exec[1] != "fake-agent" || got["codex"].Reply != "file" {
+	if len(got) != 6 || got["fake"].Exec[1] != "fake-agent" || got["codex"].Reply != "file" {
 		t.Fatalf("unexpected presets: %+v", got)
 	}
 }

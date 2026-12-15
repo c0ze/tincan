@@ -73,7 +73,6 @@ func Builtin() map[string]Preset {
 		},
 		"grok":   stdout("grok", "-p", "{body}", "--always-approve"),
 		"agy":    stdout("agy", "-p", "{body}", "--dangerously-skip-permissions", "--model", "gemini-3.8-flash-high", "--print-timeout", "150m"),
-		"gemini": stdout("gemini", "-p", "{body}"),
 		"claude": stdout("claude", "-p", "{body}", "--dangerously-skip-permissions"),
 		"cursor": stdout("cursor-agent", "-p", "{body}", "--force", "--trust"),
 	}

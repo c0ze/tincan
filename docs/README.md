@@ -14,7 +14,6 @@ Use these guides for tincan v2:
 - [Contributor guide](contributing.md): local checks and release process.
 - [Tell skill](../skills/tell/SKILL.md) and
   [listen skill](../skills/listen/SKILL.md): instructions installed into agent clients.
-- [Gemini command](../skills/gemini/listen.toml): the installed `/listen` shim.
 
 ## Historical records
 

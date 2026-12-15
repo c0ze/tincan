@@ -1,6 +1,6 @@
 ---
 name: tell
-description: Delegate a task to a hosted or running interactive agent via tincan and act on its reply. Use for "/tell <agent> <task>" (e.g. "/tell codex review PR 56", "/tell gemini generate an image from prompt.md") or when asked to consult/hand work to another agent. Supports parallel fan-out to several agents at once.
+description: Delegate a task to a hosted or running interactive agent via tincan and act on its reply. Use for "/tell <agent> <task>" (e.g. "/tell codex review PR 56", "/tell agy generate an image from prompt.md") or when asked to consult/hand work to another agent. Supports parallel fan-out to several agents at once.
 ---
 
 # tincan: tell
@@ -46,7 +46,7 @@ listener must use the same path.
 
 ## Parse
 
-From the request, extract each **target** (`codex`, `gemini`, …) and its **task**.
+From the request, extract each **target** (`codex`, `agy`, …) and its **task**.
 Put anything long (a prompt, instructions) in a file and pass `--body-file`.
 
 ## Ensure the target is up (hosted listeners)
@@ -59,7 +59,7 @@ tincan ping --to <who> --room "$ROOM"
 
 - Exit 0 (`present pid=…`): proceed.
 - Exit 1 (`absent`): if `<who>` is a known preset (`tincan presets` lists them —
-  built-ins are codex, grok, agy, gemini, claude, cursor; `~/.config/tincan/agents.json`
+  built-ins are codex, grok, agy, claude, cursor; `~/.config/tincan/agents.json`
   can add more) or the user gave you an `--exec` template, bring it up yourself:
   `tincan up <who> --room "$ROOM"` (add `--exec '<template>'` for a custom command).
   It prints `up name=<who> pid=… preset=…` and returns once the hosted listener is
@@ -115,7 +115,7 @@ summary + artifact pointer — keeping your context clean.
   before deciding whether to submit new work. An interrupted run may have made
   changes; tincan does not automatically replay it.
 - Claude/Grok/Agy/Cursor native executable presets keep a conversation per room and
-  listener by default. Codex/Gemini/custom commands default to stateless runs and
+  listener by default. Codex/custom commands default to stateless runs and
   need self-contained briefs. Select `--session persistent|stateless` on launch;
   MCP `tincan_reset` stops a listener and explicitly starts its next conversation
   fresh. Stopping alone preserves the saved conversation.
